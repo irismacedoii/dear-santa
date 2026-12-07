@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dear Santa – Letter</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c41e3a;--cream:#f2e6d4;--ink:#1c1c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#0f3b2e;background-image:radial-gradient(circle at 20% 10%,#1b5e47,#0f3b2e 70%);font-family:"Patrick Hand","Comic Sans MS",cursive;color:var(--ink);min-height:100vh;padding:16px}
+.card{max-width:640px;margin:0 auto;border-radius:36px;padding:18px;background:repeating-linear-gradient(135deg,var(--red) 0 14px,var(--cream) 14px 28px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.paper{background:#fff;border-radius:26px;padding:18px 20px 0;position:relative}
+.dear{font-size:2rem;margin:0 0 4px}
+textarea{display:block;width:100%;height:480px;border:0;outline:0;resize:none;font:inherit;font-size:1.5rem;line-height:40px;padding:0;color:#222;background:repeating-linear-gradient(transparent 0 39px,var(--ink) 39px 40px);background-attachment:local;overflow:auto}
+.from{font-size:2rem;margin:14px 0 0 40px}
+.name{display:block;width:calc(100% - 40px);margin:0 20px;border:0;border-bottom:1.5px solid #666;outline:0;font:inherit;font-size:1.6rem;text-align:center;padding:4px;background:transparent}
+.sleigh{display:block;width:100%;height:auto;margin-top:6px}
+.actions{text-align:center;margin:16px 0 4px}
+button,.btn{font:inherit;font-size:1.5rem;background:var(--red);color:#fff;border:0;border-radius:40px;padding:12px 30px;cursor:pointer;box-shadow:0 4px 0 #8f1228;text-decoration:none;display:inline-block}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1228}
+.err{color:#fff;text-align:center;font-size:1.2rem;min-height:1.5em;margin:10px 0 0}
+.hint{color:#fff;text-align:center;margin:0 0 12px;font-size:1.2rem}
+/* overlay */
+#ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#14304f,#07101f);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;color:#fff;text-align:center;padding:20px;overflow:hidden}
+#ov.on{display:flex}
+.stage{perspective:700px;width:260px;height:260px;position:relative;margin-bottom:20px}
+.env{position:absolute;left:0;right:0;top:90px;height:160px;transition:transform 1.4s ease-in,opacity 1.4s}
+.eback,.efront,.eflap,.letter{position:absolute;left:0;width:100%}
+.eback{top:0;height:160px;background:#d9b98a;border-radius:8px}
+.letter{top:-110px;height:150px;left:14px;width:calc(100% - 28px);background:#fff;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.3);padding:12px;font-size:.9rem;color:#444;transition:top 1.2s ease-in-out;background-image:repeating-linear-gradient(transparent 0 15px,#bbb 15px 16px);z-index:2}
+.efront{top:0;height:160px;background:#e8cb9f;border-radius:8px;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3}
+.eflap{top:0;height:90px;background:#c9a574;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:rotateX(180deg);transition:transform .9s ease-in-out;z-index:4;backface-visibility:visible}
+.seal{position:absolute;left:50%;top:78px;transform:translateX(-50%) scale(0);font-size:2rem;z-index:5;transition:transform .4s}
+.env.in .letter{top:18px}
+.env.closed .eflap{transform:rotateX(0)}
+.env.closed .seal{transform:translateX(-50%) scale(1)}
+.env.fly{transform:translate(120px,-340px) scale(.3) rotate(18deg);opacity:0}
+#msg{font-size:1.7rem;min-height:2.4em}
+#done{display:none}
+#done .btn{margin-top:12px}
+#done p{font-size:1.2rem;margin:6px 0}
+.star{position:absolute;color:#fff;opacity:.8;animation:tw 2s infinite}
+@keyframes tw{50%{opacity:.15}}
+.pole{position:absolute;bottom:0;left:0;right:0;height:70px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0;opacity:0;transition:opacity 1s}
+#ov.north .pole{opacity:1}
+@media(max-width:480px){textarea{height:420px;font-size:1.3rem}.dear,.from{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<p class="hint">🎄 Write your letter to Santa! Tell him what presents you would like, and also what you were thankful for this year. 🎅</p>
+<div class="card">
+  <div class="paper">
+    <p class="dear">Dear Santa,</p>
+    <textarea id="letter" aria-label="Your letter" placeholder=""></textarea>
+    <p class="from">From Your Friend,</p>
+    <input class="name" id="name" placeholder="Your name" aria-label="Your name" maxlength="40">
+    <svg class="sleigh" viewBox="0 0 560 90" aria-hidden="true">
+      <defs>
+        <g id="r">
+          <ellipse cx="48" cy="52" rx="22" ry="9"/>
+          <path d="M64 48 L80 28 L88 33 L74 58Z"/>
+          <ellipse cx="88" cy="28" rx="8" ry="4.5" transform="rotate(25 88 28)"/>
+          <path d="M84 24 L80 8 M80 12 L72 8 M82 17 L74 15 M86 24 L92 8 M91 12 L98 10" stroke="#000" stroke-width="2.2" fill="none"/>
+          <path d="M66 56 L84 66 M70 58 L58 70 M32 54 L14 66 M38 58 L50 72" stroke="#000" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+      </defs>
+      <g fill="#000">
+        <use href="#r" x="-10" y="-8"/><use href="#r" x="85" y="-2"/><use href="#r" x="180" y="2"/><use href="#r" x="275" y="-4"/>
+        <path d="M388 50 Q420 52 430 40 L470 40 Q520 36 524 60 Q516 76 470 76 L410 76 Q392 70 388 50Z"/>
+        <circle cx="448" cy="32" r="10"/><path d="M440 24 L452 18 L458 26Z"/>
+        <ellipse cx="498" cy="36" rx="24" ry="18"/>
+      </g>
+      <path d="M360 50 L392 56 M400 82 L520 82" stroke="#000" stroke-width="3" fill="none"/>
+    </svg>
+  </div>
+</div>
+<p class="err" id="err"></p>
+<div class="actions"><button id="send">Send to Teacher ✉️</button></div>
+
+<div id="ov" role="dialog" aria-live="polite">
+  <div class="stage">
+    <div class="env" id="env">
+      <div class="eback"></div>
+      <div class="letter" id="prev"></div>
+      <div class="efront"></div>
+      <div class="eflap"></div>
+      <div class="seal">❤️</div>
+    </div>
+  </div>
+  <div id="msg"></div>
+  <div id="done">
+    <p>Your letter is on its way to the North Pole! 🦌🎁</p>
+    <p>One last step: tap the button to send it to your teacher.</p>
+    <a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp 📲</a>
+    <p><a href="#" id="again" style="color:#ffd;font-size:1rem">Write another letter</a></p>
+  </div>
+  <div class="pole"></div>
+</div>
+
+<script>
+var PHONE="5571999208455";
+var $=function(i){return document.getElementById(i)};
+function stars(){var o=$("ov");for(var i=0;i<24;i++){var s=document.createElement("span");s.className="star";s.textContent="✦";s.style.cssText="left:"+Math.random()*100+"%;top:"+Math.random()*70+"%;font-size:"+(8+Math.random()*12)+"px;animation-delay:"+Math.random()*2+"s";o.appendChild(s)}}
+stars();
+function reset(){var e=$("env");e.className="env";$("done").style.display="none";$("ov").className="";$("msg").textContent=""}
+$("send").onclick=function(){
+  var t=$("letter").value.trim(),n=$("name").value.trim();
+  if(!t){$("err").textContent="Write your letter first! ✏️";$("letter").focus();return}
+  if(!n){$("err").textContent="Write your name!";$("name").focus();return}
+  $("err").textContent="";
+  var text="Dear Santa,\n\n"+t+"\n\nFrom Your Friend,\n"+n;
+  $("wa").href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);
+  $("prev").textContent=t.slice(0,60);
+  var e=$("env");reset();$("ov").className="on";
+  $("msg").textContent="Folding your letter… 📄";
+  setTimeout(function(){e.classList.add("in")},700);
+  setTimeout(function(){$("msg").textContent="Putting it in the envelope… ✉️"},1000);
+  setTimeout(function(){e.classList.add("closed");$("msg").textContent="Sealing with love ❤️"},2300);
+  setTimeout(function(){e.classList.add("fly");$("ov").classList.add("on","north");$("msg").textContent="Flying to the North Pole… 🛷❄️"},3700);
+  setTimeout(function(){$("msg").textContent="Delivered to Santa! 🎅";$("done").style.display="block"},5300);
+};
+$("again").onclick=function(ev){ev.preventDefault();reset();$("letter").value="";$("name").value="";window.scrollTo(0,0)};
+</script>
+</body>
+</html>
